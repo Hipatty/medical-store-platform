@@ -20,7 +20,7 @@ export interface Medicine {
   updated_at: string;
 }
 
-// Public Website ke liye safe record (PTR excluded)
+// Public Website ke liye safe record (PTR sirf Hospital Pharmacy Mode mein include hota hai)
 export interface PublicMedicine {
   id: string;
   store_id: string;
@@ -33,6 +33,7 @@ export interface PublicMedicine {
   category: MedicineCategory;
   stock_status: StockStatus;
   mrp: number | null;
+  ptr?: number | null;
   ptc: number | null;
   updated_at: string;
 }

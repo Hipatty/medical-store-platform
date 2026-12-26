@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Filter,
   FlaskConical,
+  Hospital,
   MessageCircle,
   Package,
   PawPrint,
@@ -22,6 +23,7 @@ import type {
   PublicMedicine,
   StockStatus,
 } from "@/types/medicine";
+import { getPharmacyDisclosurePolicy } from "@/lib/config/pharmacyDisclosure";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
 interface MedicineDirectoryListProps {
@@ -29,6 +31,7 @@ interface MedicineDirectoryListProps {
   storeName: string;
   storePhone: string;
   storeWhatsapp: string | null;
+  isHospitalPharmacy: boolean;
 }
 
 type StockFilter = "all" | StockStatus;
@@ -94,8 +97,10 @@ export default function MedicineDirectoryList({
   storeName,
   storePhone,
   storeWhatsapp,
+  isHospitalPharmacy,
 }: MedicineDirectoryListProps) {
   const { t } = useLanguage();
+  const disclosurePolicy = getPharmacyDisclosurePolicy(isHospitalPharmacy);
 
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [stockFilter, setStockFilter] = useState<StockFilter>("all");
@@ -230,6 +235,21 @@ export default function MedicineDirectoryList({
           {countLabel}
         </span>
       </div>
+
+      {/* Task 5.6: Hospital Pharmacy Mode Mandatory Disclosure Banner */}
+      {disclosurePolicy.mode === "hospital" && (
+        <div className="mt-4 flex items-start gap-3 rounded-xl border border-blue-200 bg-blue-50/80 px-4 py-3 text-blue-950">
+          <Hospital className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" />
+          <div className="text-xs leading-relaxed">
+            <p className="font-bold text-blue-900">
+              {t.medicinesDirectory.hospitalModeBadge}
+            </p>
+            <p className="mt-0.5 text-blue-800">
+              {t.medicinesDirectory.hospitalModeNotice}
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Task 5.3 (Search) + Task 5.4 (Filters) Controls */}
       {medicines.length > 0 && (
@@ -446,8 +466,11 @@ export default function MedicineDirectoryList({
               stockBadgeMap[med.stock_status] ?? stockBadgeMap["In Stock"];
             const isVeterinary = med.category === "Veterinary";
 
-            const applicablePrice =
-              formatPrice(med.ptc) ?? formatPrice(med.mrp);
+            const ptrFormatted = formatPrice(med.ptr);
+            const ptcFormatted = formatPrice(med.ptc);
+            const mrpFormatted = formatPrice(med.mrp);
+
+            const applicablePrice = ptcFormatted ?? mrpFormatted;
             const showMrpStrike =
               med.ptc !== null && med.mrp !== null && med.ptc < med.mrp;
 
@@ -470,7 +493,7 @@ export default function MedicineDirectoryList({
                 className="flex flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-4 shadow-2xs transition hover:border-emerald-200 sm:p-5"
               >
                 <div>
-                  {/* Top Row: Brand Name + Task 5.5 Stock Status Badge */}
+                  {/* Top Row: Brand Name + Stock Status Badge */}
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <h2 className="text-base font-bold text-slate-900">
@@ -532,40 +555,72 @@ export default function MedicineDirectoryList({
                     )}
                   </div>
 
-                  {/* Manufacturer */}
-                  {med.manufacturer && (
+                  {/* Manufacturer (Always shown in Hospital Pharmacy Mode) */}
+                  {(med.manufacturer ||
+                    disclosurePolicy.showManufacturerMandatory) && (
                     <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-600">
                       <Building2 className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                       <span>
                         <span className="font-medium text-slate-500">
                           {t.medicinesDirectory.manufacturer}:{" "}
                         </span>
-                        {med.manufacturer}
+                        {med.manufacturer ?? t.medicinesDirectory.notApplicable}
                       </span>
                     </p>
                   )}
                 </div>
 
-                {/* Bottom Section: Price + Task 5.5 Availability Contact Actions */}
+                {/* Bottom Section: Task 5.6 Price Disclosure + Task 5.5 Contact */}
                 <div className="mt-4 space-y-3 border-t border-slate-100 pt-3">
-                  {/* Applicable Public Price */}
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
-                      <Tag className="h-3.5 w-3.5 text-emerald-600" />
-                      {t.medicinesDirectory.publicPrice}
-                    </span>
-
-                    <div className="flex items-baseline gap-2">
-                      {showMrpStrike && med.mrp !== null && (
-                        <span className="text-xs text-slate-400 line-through">
-                          {t.medicinesDirectory.mrpLabel} {formatPrice(med.mrp)}
-                        </span>
-                      )}
-                      <span className="text-sm font-bold text-slate-900">
-                        {applicablePrice ?? t.medicinesDirectory.priceOnRequest}
-                      </span>
+                  {disclosurePolicy.showPtr ? (
+                    /* Hospital Pharmacy Mode: Mandatory PTR, PTC & MRP Disclosure */
+                    <div className="grid grid-cols-3 gap-2 rounded-lg border border-blue-100 bg-blue-50/50 p-2.5 text-center">
+                      <div>
+                        <p className="text-[10px] font-semibold uppercase tracking-wide text-blue-700">
+                          {t.medicinesDirectory.ptrLabel}
+                        </p>
+                        <p className="mt-0.5 text-xs font-bold text-slate-900">
+                          {ptrFormatted ?? t.medicinesDirectory.notApplicable}
+                        </p>
+                      </div>
+                      <div className="border-x border-blue-100">
+                        <p className="text-[10px] font-semibold uppercase tracking-wide text-blue-700">
+                          {t.medicinesDirectory.ptcLabel}
+                        </p>
+                        <p className="mt-0.5 text-xs font-bold text-slate-900">
+                          {ptcFormatted ?? t.medicinesDirectory.notApplicable}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-semibold uppercase tracking-wide text-blue-700">
+                          {t.medicinesDirectory.mrpLabel}
+                        </p>
+                        <p className="mt-0.5 text-xs font-bold text-slate-900">
+                          {mrpFormatted ?? t.medicinesDirectory.notApplicable}
+                        </p>
+                      </div>
                     </div>
-                  </div>
+                  ) : (
+                    /* Retail Pharmacy Mode: Applicable Public Price (PTR excluded) */
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
+                        <Tag className="h-3.5 w-3.5 text-emerald-600" />
+                        {t.medicinesDirectory.publicPrice}
+                      </span>
+
+                      <div className="flex items-baseline gap-2">
+                        {showMrpStrike && mrpFormatted && (
+                          <span className="text-xs text-slate-400 line-through">
+                            {t.medicinesDirectory.mrpLabel} {mrpFormatted}
+                          </span>
+                        )}
+                        <span className="text-sm font-bold text-slate-900">
+                          {applicablePrice ??
+                            t.medicinesDirectory.priceOnRequest}
+                        </span>
+                      </div>
+                    </div>
+                  )}
 
                   {/* Contact Store for Availability */}
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2">

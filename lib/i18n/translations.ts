@@ -75,6 +75,12 @@ export const translations = {
         "Public medicine availability list — contact store to confirm latest stock & price",
       totalListedSingle: "1 Medicine Listed",
       totalListedMultiple: "Medicines Listed",
+      hospitalModeBadge: "Hospital Pharmacy Price Disclosure",
+      hospitalModeNotice:
+        "Mandatory public price disclosure active (Medicine Name, Manufacturer, PTR, PTC & applicable MRP).",
+      ptrLabel: "PTR",
+      ptcLabel: "PTC",
+      notApplicable: "N/A",
       searchPlaceholder:
         "Search by brand, generic/salt, or manufacturer name...",
       clearSearch: "Clear search",
@@ -100,7 +106,8 @@ export const translations = {
       askRestockPrompt: "Ask store about restock:",
       callToCheck: "Call Store",
       whatsappToCheck: "WhatsApp",
-      contactForUnlisted: "Need a medicine not listed here? Contact store directly:",
+      contactForUnlisted:
+        "Need a medicine not listed here? Contact store directly:",
       genericSalt: "Generic / Salt",
       manufacturer: "Manufacturer",
       strength: "Strength",
@@ -208,6 +215,12 @@ export const translations = {
         "उपलब्ध दवाओं की सार्वजनिक सूची — सटीक स्टॉक व मूल्य के लिए स्टोर से संपर्क करें",
       totalListedSingle: "1 दवा उपलब्ध सूची में",
       totalListedMultiple: "दवाइयां सूची में",
+      hospitalModeBadge: "हॉस्पिटल फार्मेसी मूल्य प्रकटीकरण",
+      hospitalModeNotice:
+        "अनिवार्य सार्वजनिक मूल्य विवरण सक्रिय है (दवा का नाम, निर्माता, PTR, PTC एवं लागू MRP)।",
+      ptrLabel: "PTR",
+      ptcLabel: "PTC",
+      notApplicable: "उपलब्ध नहीं",
       searchPlaceholder: "ब्रांड, जेनेरिक/सॉल्ट या कंपनी के नाम से खोजें...",
       clearSearch: "खोज साफ करें",
       filtersLabel: "फ़िल्टर",

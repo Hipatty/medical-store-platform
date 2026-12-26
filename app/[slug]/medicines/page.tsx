@@ -22,7 +22,10 @@ async function StoreMedicinesContent({
     notFound();
   }
 
-  const medicines = await getMedicinesByStoreId(store.id);
+  const medicines = await getMedicinesByStoreId(
+    store.id,
+    store.is_hospital_pharmacy
+  );
 
   const latestMedicineUpdate =
     medicines.length > 0
@@ -40,12 +43,13 @@ async function StoreMedicinesContent({
       {/* Task 5.2: Stock Last Updated Banner */}
       <StockLastUpdatedBanner updatedAt={lastUpdatedAt} />
 
-      {/* Task 5.1, 5.3, 5.4 & 5.5: Live Medicine Directory, Search, Filters & Availability Contact */}
+      {/* Task 5.1–5.6: Live Medicine Directory, Search, Filters, Stock Contact & Hospital Pharmacy Mode */}
       <MedicineDirectoryList
         medicines={medicines}
         storeName={store.store_name}
         storePhone={store.phone}
         storeWhatsapp={store.whatsapp}
+        isHospitalPharmacy={store.is_hospital_pharmacy}
       />
     </div>
   );
