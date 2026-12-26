@@ -31,7 +31,7 @@ export const getStoreBySlug = cache(
 
     // Sirf active pharmacists hi public website par dikhenge
     const activePharmacists = Array.isArray(data.pharmacists)
-      ? data.pharmacists.filter((p) => p.is_active)
+      ? data.pharmacists.filter((p: { is_active: boolean }) => p.is_active)
       : [];
 
     return {

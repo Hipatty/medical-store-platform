@@ -5,6 +5,7 @@ import { getStoreBySlug } from "@/lib/supabase/storeQueries";
 import LoadingIndicator from "@/components/ui/LoadingIndicator";
 import StoreCategoryBadge from "@/components/store/StoreCategoryBadge";
 import StoreQuickActions from "@/components/store/StoreQuickActions";
+import StockLastUpdatedBanner from "@/components/store/StockLastUpdatedBanner";
 import InspectorSummaryCard from "@/components/store/InspectorSummaryCard";
 import DrugLicenceSection from "@/components/store/DrugLicenceSection";
 import RegisteredPharmacistSection from "@/components/store/RegisteredPharmacistSection";
@@ -86,7 +87,10 @@ async function StoreHomeContent({
         </div>
       </section>
 
-      {/* Task 4.5: Inspector-Friendly Open Regulatory Overview (Zero Hidden Tabs) */}
+      {/* Task 5.2: Stock Last Updated Banner */}
+      <StockLastUpdatedBanner updatedAt={store.stock_updated_at} />
+
+      {/* Task 4.5: Inspector-Friendly Open Regulatory Overview */}
       <InspectorSummaryCard
         storeName={store.store_name}
         licensedAddress={fullAddress}
