@@ -26,6 +26,9 @@ export const translations = {
       label: "Stock Last Updated",
       notUpdatedYet: "Stock update time not recorded yet",
       liveBadge: "Live Stock",
+      outdatedBadge: "May Be Outdated",
+      outdatedWarning:
+        "Stock information may be outdated. Please contact the pharmacy before visiting.",
     },
     inspectorSummary: {
       badge: "Public Regulatory Disclosure",
@@ -168,6 +171,9 @@ export const translations = {
       label: "स्टॉक अंतिम अपडेट",
       notUpdatedYet: "स्टॉक अपडेट का समय अभी दर्ज नहीं है",
       liveBadge: "लाइव स्टॉक",
+      outdatedBadge: "जानकारी पुरानी हो सकती है",
+      outdatedWarning:
+        "स्टॉक की जानकारी पुरानी हो सकती है। स्टोर पर जाने से पहले कृपया फार्मेसी से संपर्क करें।",
     },
     inspectorSummary: {
       badge: "सार्वजनिक नियामक जानकारी",

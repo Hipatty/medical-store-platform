@@ -1,3 +1,5 @@
+export const DEFAULT_STOCK_OUTDATED_DAYS = 7;
+
 export interface PharmacyDisclosurePolicy {
   mode: "hospital" | "retail";
   showPtr: boolean;
@@ -47,4 +49,32 @@ export function getPharmacyDisclosurePolicy(
       "mrp",
     ] as const,
   };
+}
+
+/**
+ * Configurable stock freshness deadline (in days).
+ * Override via NEXT_PUBLIC_STOCK_OUTDATED_DAYS in .env.local as per official norms.
+ */
+export function getStockOutdatedThresholdDays(): number {
+  const envValue = process.env.NEXT_PUBLIC_STOCK_OUTDATED_DAYS;
+  if (envValue) {
+    const parsed = Number(envValue);
+    if (Number.isFinite(parsed) && parsed > 0) {
+      return parsed;
+    }
+  }
+  return DEFAULT_STOCK_OUTDATED_DAYS;
+}
+
+export function isStockOutdated(
+  updatedAt: string | null,
+  thresholdDays: number = getStockOutdatedThresholdDays()
+): boolean {
+  if (!updatedAt) return false;
+
+  const parsed = new Date(updatedAt);
+  if (Number.isNaN(parsed.getTime())) return false;
+
+  const thresholdMs = thresholdDays * 24 * 60 * 60 * 1000;
+  return Date.now() - parsed.getTime() > thresholdMs;
 }
