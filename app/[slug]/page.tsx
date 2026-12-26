@@ -1,63 +1,91 @@
 import { Suspense } from "react";
-import Link from "next/link";
-import { Store, ArrowLeft } from "lucide-react";
+import { notFound } from "next/navigation";
+import { MapPin, Store } from "lucide-react";
+import { getStoreBySlug } from "@/lib/supabase/storeQueries";
 import LoadingIndicator from "@/components/ui/LoadingIndicator";
+import StoreCategoryBadge from "@/components/store/StoreCategoryBadge";
+import StoreQuickActions from "@/components/store/StoreQuickActions";
+import StoreContactSection from "@/components/store/StoreContactSection";
 
-interface StorePageProps {
-  params: Promise<{
-    slug: string;
-  }>;
+interface StoreHomePageProps {
+  params: Promise<{ slug: string }>;
 }
 
-async function StoreRouteContent({
+async function StoreHomeContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const store = await getStoreBySlug(slug);
+
+  if (!store) {
+    notFound();
+  }
+
+  const fullAddress = `${store.address}, ${store.city}, ${store.district}, ${store.state} - ${store.pincode}`;
 
   return (
-    <div className="medical-card p-6 sm:p-8 text-center">
-      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-medical-green-50 text-medical-green-600">
-        <Store className="h-7 w-7" />
-      </div>
+    <div className="space-y-6">
+      {/* Store Identity Banner */}
+      <section className="medical-card p-6">
+        <div className="flex items-start gap-4">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-medical-green-50 text-medical-green-600">
+            <Store className="h-6 w-6" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+                {store.store_name}
+              </h1>
+              <StoreCategoryBadge
+                category={store.category}
+                isHospitalPharmacy={store.is_hospital_pharmacy}
+                size="md"
+              />
+            </div>
+            <p className="mt-2 flex items-start gap-1.5 text-sm text-slate-600">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+              <span>{fullAddress}</span>
+            </p>
+          </div>
+        </div>
 
-      <h1 className="mt-4 text-xl font-bold text-slate-900 sm:text-2xl">
-        Dynamic Store Route Ready
-      </h1>
+        {/* Task 3.6: Quick Action Buttons */}
+        <div className="mt-5 border-t border-slate-100 pt-5">
+          <StoreQuickActions
+            storeName={store.store_name}
+            phone={store.phone}
+            whatsapp={store.whatsapp}
+            googleMapsUrl={store.google_maps_url}
+            fullAddress={fullAddress}
+          />
+        </div>
+      </section>
 
-      <p className="mt-2 text-sm text-slate-600">
-        Active Store URL Slug:{" "}
-        <span className="rounded-md bg-medical-blue-50 px-2.5 py-1 font-mono text-xs font-semibold text-medical-blue-700">
-          /{slug}
-        </span>
-      </p>
-
-      <p className="mt-3 text-xs text-slate-500">
-        Phase 2 mein yahan is medical store ki complete public website,
-        pharmacist details, aur live medicine stock dikhega.
-      </p>
-
-      <div className="mt-6">
-        <Link href="/" className="btn-outline w-full sm:w-auto">
-          <ArrowLeft className="h-4 w-4" />
-          Back to Home
-        </Link>
-      </div>
+      {/* Task 3.5: Store Contact, Timings & Location Section */}
+      <StoreContactSection
+        storeName={store.store_name}
+        address={store.address}
+        city={store.city}
+        district={store.district}
+        state={store.state}
+        pincode={store.pincode}
+        phone={store.phone}
+        whatsapp={store.whatsapp}
+        timings={store.timings}
+        googleMapsUrl={store.google_maps_url}
+      />
     </div>
   );
 }
 
-export default function StorePublicPage({ params }: StorePageProps) {
+export default function StoreHomePage({ params }: StoreHomePageProps) {
   return (
-    <main className="min-h-screen bg-slate-50/50 px-4 py-10 sm:px-6">
-      <div className="mx-auto max-w-2xl">
-        <Suspense
-          fallback={<LoadingIndicator message="Loading store details..." />}
-        >
-          <StoreRouteContent params={params} />
-        </Suspense>
-      </div>
-    </main>
+    <Suspense
+      fallback={<LoadingIndicator message="Loading store details..." />}
+    >
+      <StoreHomeContent params={params} />
+    </Suspense>
   );
 }
