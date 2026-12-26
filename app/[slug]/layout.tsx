@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getStoreBySlug } from "@/lib/supabase/storeQueries";
 import StoreHeader from "@/components/store/StoreHeader";
+import StoreFooter from "@/components/layout/StoreFooter";
 import { LanguageProvider } from "@/components/providers/LanguageProvider";
 
 export const instant = false;
@@ -56,6 +57,45 @@ async function StoreHeaderLoader({
   );
 }
 
+async function StoreFooterLoader({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const store = await getStoreBySlug(slug);
+
+  if (!store) {
+    return null;
+  }
+
+  const fullAddress = `${store.address}, ${store.city}, ${store.district}, ${store.state} - ${store.pincode}`;
+  const timings =
+    store.opening_time && store.closing_time
+      ? `${store.opening_time} - ${store.closing_time}`
+      : store.opening_time || store.closing_time || null;
+
+  return (
+    <StoreFooter
+      slug={store.slug}
+      storeName={store.store_name}
+      fullAddress={fullAddress}
+      phone={store.phone}
+      whatsapp={store.whatsapp}
+      timings={timings}
+      licences={store.store_licences}
+      emergencyPhone={
+        (store as { emergency_phone?: string | null }).emergency_phone ?? null
+      }
+      lastUpdatedAt={store.updated_at ?? store.stock_updated_at ?? null}
+      showPlatformBranding={
+        (store as { show_platform_branding?: boolean | null })
+          .show_platform_branding ?? null
+      }
+    />
+  );
+}
+
 function StoreHeaderSkeleton() {
   return (
     <div className="h-[68px] border-b border-slate-200 bg-white">
@@ -76,13 +116,18 @@ function StoreHeaderSkeleton() {
 export default function StoreLayout({ children, params }: StoreLayoutProps) {
   return (
     <LanguageProvider>
-      <div className="min-h-screen bg-slate-50 text-slate-900">
+      <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
         <Suspense fallback={<StoreHeaderSkeleton />}>
           <StoreHeaderLoader params={params} />
         </Suspense>
-        <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
+
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
           {children}
         </main>
+
+        <Suspense fallback={null}>
+          <StoreFooterLoader params={params} />
+        </Suspense>
       </div>
     </LanguageProvider>
   );

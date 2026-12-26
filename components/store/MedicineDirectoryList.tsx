@@ -1,12 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Building2,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Filter,
   FlaskConical,
   Hospital,
+  Loader2,
   MessageCircle,
   Package,
   PawPrint,
@@ -23,50 +27,27 @@ import type {
   PublicMedicine,
   StockStatus,
 } from "@/types/medicine";
+import type { DosageFilterValue } from "@/lib/supabase/medicineQueries";
 import { getPharmacyDisclosurePolicy } from "@/lib/config/pharmacyDisclosure";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
+type StockFilter = "all" | StockStatus;
+type CategoryFilter = "all" | MedicineCategory;
+
 interface MedicineDirectoryListProps {
   medicines: PublicMedicine[];
+  totalCount: number;
+  currentPage: number;
+  totalPages: number;
+  pageSize: number;
+  initialSearch: string;
+  initialStock: StockFilter;
+  initialCategory: CategoryFilter;
+  initialDosage: DosageFilterValue;
   storeName: string;
   storePhone: string;
   storeWhatsapp: string | null;
   isHospitalPharmacy: boolean;
-}
-
-type StockFilter = "all" | StockStatus;
-type CategoryFilter = "all" | MedicineCategory;
-type DosageFilter =
-  | "all"
-  | "tablet"
-  | "capsule"
-  | "syrup"
-  | "injection"
-  | "other";
-
-const PRIMARY_DOSAGE_KEYWORDS = [
-  "tablet",
-  "capsule",
-  "syrup",
-  "injection",
-] as const;
-
-function matchesDosageFilter(
-  dosageForm: string | null,
-  filter: DosageFilter
-): boolean {
-  if (filter === "all") return true;
-
-  const normalized = (dosageForm ?? "").trim().toLowerCase();
-
-  if (filter === "other") {
-    if (!normalized) return true;
-    return !PRIMARY_DOSAGE_KEYWORDS.some((keyword) =>
-      normalized.includes(keyword)
-    );
-  }
-
-  return normalized.includes(filter);
 }
 
 function formatPrice(value: number | null | undefined): string | null {
@@ -94,65 +75,100 @@ function buildWhatsAppHref(
 
 export default function MedicineDirectoryList({
   medicines,
+  totalCount,
+  currentPage,
+  totalPages,
+  pageSize,
+  initialSearch,
+  initialStock,
+  initialCategory,
+  initialDosage,
   storeName,
   storePhone,
   storeWhatsapp,
   isHospitalPharmacy,
 }: MedicineDirectoryListProps) {
   const { t } = useLanguage();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [isPending, startTransition] = useTransition();
+
   const disclosurePolicy = getPharmacyDisclosurePolicy(isHospitalPharmacy);
 
-  const [searchQuery, setSearchQuery] = useState<string>("");
-  const [stockFilter, setStockFilter] = useState<StockFilter>("all");
-  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
-  const [dosageFilter, setDosageFilter] = useState<DosageFilter>("all");
+  const [searchInput, setSearchInput] = useState<string>(initialSearch);
 
-  const normalizedQuery = searchQuery.trim().toLowerCase();
+  useEffect(() => {
+    setSearchInput(initialSearch);
+  }, [initialSearch]);
 
-  const hasActiveFilters =
-    normalizedQuery.length > 0 ||
-    stockFilter !== "all" ||
-    categoryFilter !== "all" ||
-    dosageFilter !== "all";
+  const updateUrlParams = (updates: {
+    q?: string;
+    stock?: StockFilter;
+    category?: CategoryFilter;
+    dosage?: DosageFilterValue;
+    page?: number;
+  }) => {
+    const nextSearch = updates.q !== undefined ? updates.q : initialSearch;
+    const nextStock =
+      updates.stock !== undefined ? updates.stock : initialStock;
+    const nextCategory =
+      updates.category !== undefined ? updates.category : initialCategory;
+    const nextDosage =
+      updates.dosage !== undefined ? updates.dosage : initialDosage;
+    const nextPage = updates.page !== undefined ? updates.page : 1;
 
-  const handleResetAll = () => {
-    setSearchQuery("");
-    setStockFilter("all");
-    setCategoryFilter("all");
-    setDosageFilter("all");
+    const params = new URLSearchParams();
+    if (nextSearch.trim()) params.set("q", nextSearch.trim());
+    if (nextStock !== "all") params.set("stock", nextStock);
+    if (nextCategory !== "all") params.set("category", nextCategory);
+    if (nextDosage !== "all") params.set("dosage", nextDosage);
+    if (nextPage > 1) params.set("page", String(nextPage));
+
+    const queryString = params.toString();
+    const targetUrl = queryString ? `${pathname}?${queryString}` : pathname;
+
+    startTransition(() => {
+      router.replace(targetUrl, { scroll: false });
+    });
   };
 
-  // Task 5.3 (Search) + Task 5.4 (Filters)
-  const filteredMedicines = useMemo(() => {
-    return medicines.filter((med: PublicMedicine) => {
-      if (normalizedQuery) {
-        const brand = med.brand_name.toLowerCase();
-        const genericSalt = med.generic_name.toLowerCase();
-        const manufacturer = (med.manufacturer ?? "").toLowerCase();
+  // Debounced server-side search
+  useEffect(() => {
+    const trimmed = searchInput.trim();
+    if (trimmed === initialSearch.trim()) return;
 
-        const matchesSearch =
-          brand.includes(normalizedQuery) ||
-          genericSalt.includes(normalizedQuery) ||
-          manufacturer.includes(normalizedQuery);
+    const timer = setTimeout(() => {
+      updateUrlParams({ q: trimmed, page: 1 });
+    }, 350);
 
-        if (!matchesSearch) return false;
-      }
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchInput]);
 
-      if (stockFilter !== "all" && med.stock_status !== stockFilter) {
-        return false;
-      }
+  const hasActiveFilters =
+    initialSearch.trim().length > 0 ||
+    initialStock !== "all" ||
+    initialCategory !== "all" ||
+    initialDosage !== "all";
 
-      if (categoryFilter !== "all" && med.category !== categoryFilter) {
-        return false;
-      }
-
-      if (!matchesDosageFilter(med.dosage_form, dosageFilter)) {
-        return false;
-      }
-
-      return true;
+  const handleResetAll = () => {
+    setSearchInput("");
+    updateUrlParams({
+      q: "",
+      stock: "all",
+      category: "all",
+      dosage: "all",
+      page: 1,
     });
-  }, [medicines, normalizedQuery, stockFilter, categoryFilter, dosageFilter]);
+  };
+
+  const handlePageChange = (newPage: number) => {
+    if (newPage < 1 || newPage > totalPages || newPage === currentPage) return;
+    updateUrlParams({ page: newPage });
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
 
   const stockBadgeMap: Record<
     StockStatus,
@@ -185,7 +201,7 @@ export default function MedicineDirectoryList({
     },
   ];
 
-  const dosageOptions: { value: DosageFilter; label: string }[] = [
+  const dosageOptions: { value: DosageFilterValue; label: string }[] = [
     { value: "all", label: t.medicinesDirectory.filterAll },
     { value: "tablet", label: t.medicinesDirectory.filterTablet },
     { value: "capsule", label: t.medicinesDirectory.filterCapsule },
@@ -195,14 +211,17 @@ export default function MedicineDirectoryList({
   ];
 
   const countLabel =
-    medicines.length === 1
+    totalCount === 1
       ? t.medicinesDirectory.totalListedSingle
-      : `${medicines.length} ${t.medicinesDirectory.totalListedMultiple}`;
+      : `${totalCount} ${t.medicinesDirectory.totalListedMultiple}`;
+
+  const rangeStart = totalCount === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+  const rangeEnd = Math.min(currentPage * pageSize, totalCount);
 
   const generalWhatsAppUrl = buildWhatsAppHref(
     storeWhatsapp,
-    searchQuery.trim()
-      ? `Hello ${storeName}, is "${searchQuery.trim()}" currently available in stock?`
+    searchInput.trim()
+      ? `Hello ${storeName}, is "${searchInput.trim()}" currently available in stock?`
       : `Hello ${storeName}, I would like to check medicine availability.`
   );
 
@@ -251,145 +270,161 @@ export default function MedicineDirectoryList({
         </div>
       )}
 
-      {/* Task 5.3 (Search) + Task 5.4 (Filters) Controls */}
-      {medicines.length > 0 && (
-        <div className="mt-4 space-y-4">
-          {/* Search Input */}
-          <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t.medicinesDirectory.searchPlaceholder}
-              aria-label={t.medicinesDirectory.searchPlaceholder}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pr-10 pl-10 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
-            />
-            {searchQuery.length > 0 && (
+      {/* Search + Filters Controls */}
+      <div className="mt-4 space-y-4">
+        {/* Search Input */}
+        <div className="relative">
+          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            type="search"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder={t.medicinesDirectory.searchPlaceholder}
+            aria-label={t.medicinesDirectory.searchPlaceholder}
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pr-10 pl-10 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
+          />
+          {searchInput.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchInput("");
+                updateUrlParams({ q: "", page: 1 });
+              }}
+              aria-label={t.medicinesDirectory.clearSearch}
+              className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition hover:bg-slate-200/70 hover:text-slate-700"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+
+        {/* Filter Panel */}
+        <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5 sm:p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+              <Filter className="h-3.5 w-3.5 text-emerald-700" />
+              {t.medicinesDirectory.filtersLabel}
+            </span>
+
+            {hasActiveFilters && (
               <button
                 type="button"
-                onClick={() => setSearchQuery("")}
-                aria-label={t.medicinesDirectory.clearSearch}
-                className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition hover:bg-slate-200/70 hover:text-slate-700"
+                onClick={handleResetAll}
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50"
               >
-                <X className="h-4 w-4" />
+                <RotateCcw className="h-3 w-3" />
+                {t.medicinesDirectory.resetFilters}
               </button>
             )}
           </div>
 
-          {/* Filter Panel */}
-          <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5 sm:p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-                <Filter className="h-3.5 w-3.5 text-emerald-700" />
-                {t.medicinesDirectory.filtersLabel}
+          <div className="space-y-3">
+            {/* Stock Filter */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                {t.medicinesDirectory.filterStockLabel}:
               </span>
-
-              {hasActiveFilters && (
-                <button
-                  type="button"
-                  onClick={handleResetAll}
-                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50"
-                >
-                  <RotateCcw className="h-3 w-3" />
-                  {t.medicinesDirectory.resetFilters}
-                </button>
-              )}
+              {stockOptions.map((opt) => {
+                const isActive = initialStock === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() =>
+                      updateUrlParams({ stock: opt.value, page: 1 })
+                    }
+                    className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                      isActive
+                        ? "bg-emerald-600 text-white shadow-2xs"
+                        : "border border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:text-emerald-700"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="space-y-3">
-              {/* Stock Filter */}
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="mr-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                  {t.medicinesDirectory.filterStockLabel}:
-                </span>
-                {stockOptions.map((opt) => {
-                  const isActive = stockFilter === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() => setStockFilter(opt.value)}
-                      className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
-                        isActive
-                          ? "bg-emerald-600 text-white shadow-2xs"
-                          : "border border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:text-emerald-700"
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
+            {/* Category Filter */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                {t.medicinesDirectory.filterCategoryLabel}:
+              </span>
+              {categoryOptions.map((opt) => {
+                const isActive = initialCategory === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() =>
+                      updateUrlParams({ category: opt.value, page: 1 })
+                    }
+                    className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                      isActive
+                        ? "bg-teal-600 text-white shadow-2xs"
+                        : "border border-slate-200 bg-white text-slate-700 hover:border-teal-300 hover:text-teal-700"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
 
-              {/* Category Filter */}
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="mr-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                  {t.medicinesDirectory.filterCategoryLabel}:
-                </span>
-                {categoryOptions.map((opt) => {
-                  const isActive = categoryFilter === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() => setCategoryFilter(opt.value)}
-                      className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
-                        isActive
-                          ? "bg-teal-600 text-white shadow-2xs"
-                          : "border border-slate-200 bg-white text-slate-700 hover:border-teal-300 hover:text-teal-700"
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Dosage Form Filter */}
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="mr-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                  {t.medicinesDirectory.filterDosageLabel}:
-                </span>
-                {dosageOptions.map((opt) => {
-                  const isActive = dosageFilter === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() => setDosageFilter(opt.value)}
-                      className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
-                        isActive
-                          ? "bg-blue-600 text-white shadow-2xs"
-                          : "border border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:text-blue-700"
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
+            {/* Dosage Form Filter */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                {t.medicinesDirectory.filterDosageLabel}:
+              </span>
+              {dosageOptions.map((opt) => {
+                const isActive = initialDosage === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() =>
+                      updateUrlParams({ dosage: opt.value, page: 1 })
+                    }
+                    className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                      isActive
+                        ? "bg-blue-600 text-white shadow-2xs"
+                        : "border border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:text-blue-700"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
+        </div>
 
-          {/* Active Results Counter */}
-          {hasActiveFilters && (
-            <p className="text-xs text-slate-500">
+        {/* Range & Loading Status */}
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          {totalCount > 0 ? (
+            <p>
               {t.medicinesDirectory.showingMatches}{" "}
               <span className="font-semibold text-slate-800">
-                {filteredMedicines.length}
+                {rangeStart}–{rangeEnd}
               </span>{" "}
               {t.medicinesDirectory.ofTotal}{" "}
-              <span className="font-semibold text-slate-800">
-                {medicines.length}
-              </span>
+              <span className="font-semibold text-slate-800">{totalCount}</span>
             </p>
+          ) : (
+            <span />
+          )}
+
+          {isPending && (
+            <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700">
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              {t.medicinesDirectory.paginationLoading}
+            </span>
           )}
         </div>
-      )}
+      </div>
 
-      {/* Empty Store State */}
-      {medicines.length === 0 ? (
+      {/* Empty States */}
+      {totalCount === 0 && !hasActiveFilters ? (
         <div className="mt-5 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-8 text-center">
           <Pill className="mx-auto h-8 w-8 text-slate-300" />
           <p className="mt-2 text-sm text-slate-600">
@@ -416,8 +451,7 @@ export default function MedicineDirectoryList({
             )}
           </div>
         </div>
-      ) : filteredMedicines.length === 0 ? (
-        /* No Search / Filter Matches State + Direct Store Contact */
+      ) : medicines.length === 0 ? (
         <div className="mt-5 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-8 text-center">
           <Search className="mx-auto h-8 w-8 text-slate-300" />
           <p className="mt-2 text-sm font-medium text-slate-700">
@@ -459,9 +493,13 @@ export default function MedicineDirectoryList({
           </div>
         </div>
       ) : (
-        /* Task 5.8: Desktop Responsive Table + Mobile Compact Cards */
-        <div className="mt-5">
-          {/* Desktop View: Responsive Table (lg and above) */}
+        /* Desktop Responsive Table + Mobile Compact Cards */
+        <div
+          className={`mt-5 transition-opacity ${
+            isPending ? "opacity-60" : "opacity-100"
+          }`}
+        >
+          {/* Desktop View: Responsive Table */}
           <div className="hidden overflow-x-auto rounded-xl border border-slate-200/90 lg:block">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
@@ -484,7 +522,7 @@ export default function MedicineDirectoryList({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 bg-white">
-                {filteredMedicines.map((med) => {
+                {medicines.map((med) => {
                   const stockInfo =
                     stockBadgeMap[med.stock_status] ??
                     stockBadgeMap["In Stock"];
@@ -519,7 +557,6 @@ export default function MedicineDirectoryList({
                       key={med.id}
                       className="align-top transition hover:bg-slate-50/70"
                     >
-                      {/* Medicine Column */}
                       <td className="px-4 py-3.5">
                         <div className="font-bold text-slate-900">
                           {med.brand_name}
@@ -546,7 +583,6 @@ export default function MedicineDirectoryList({
                         </span>
                       </td>
 
-                      {/* Details & Manufacturer Column */}
                       <td className="px-4 py-3.5">
                         <div className="flex flex-wrap items-center gap-1.5">
                           {med.strength && (
@@ -577,7 +613,6 @@ export default function MedicineDirectoryList({
                         )}
                       </td>
 
-                      {/* Stock Column */}
                       <td className="px-4 py-3.5 whitespace-nowrap">
                         <span
                           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${stockInfo.classes}`}
@@ -591,7 +626,6 @@ export default function MedicineDirectoryList({
                         </span>
                       </td>
 
-                      {/* Price Column */}
                       <td className="px-4 py-3.5 whitespace-nowrap">
                         {disclosurePolicy.showPtr ? (
                           <div className="space-y-0.5 text-xs">
@@ -638,7 +672,6 @@ export default function MedicineDirectoryList({
                         )}
                       </td>
 
-                      {/* Inquiry Column */}
                       <td className="px-4 py-3.5 text-right whitespace-nowrap">
                         <div className="inline-flex items-center justify-end gap-1.5">
                           <a
@@ -671,9 +704,9 @@ export default function MedicineDirectoryList({
             </table>
           </div>
 
-          {/* Mobile & Tablet View: Compact Medicine Cards (below lg) */}
+          {/* Mobile & Tablet View: Compact Medicine Cards */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:hidden">
-            {filteredMedicines.map((med) => {
+            {medicines.map((med) => {
               const stockInfo =
                 stockBadgeMap[med.stock_status] ?? stockBadgeMap["In Stock"];
               const isVeterinary = med.category === "Veterinary";
@@ -705,7 +738,6 @@ export default function MedicineDirectoryList({
                   className="flex flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-2xs transition hover:border-emerald-200"
                 >
                   <div>
-                    {/* Top Row: Brand Name + Stock Status Badge */}
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <h2 className="text-sm font-bold text-slate-900">
@@ -729,7 +761,6 @@ export default function MedicineDirectoryList({
                       </span>
                     </div>
 
-                    {/* Category + Form + Strength + Pack Size Chips */}
                     <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                       <span
                         className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${
@@ -767,7 +798,6 @@ export default function MedicineDirectoryList({
                       )}
                     </div>
 
-                    {/* Manufacturer */}
                     {(med.manufacturer ||
                       disclosurePolicy.showManufacturerMandatory) && (
                       <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-600">
@@ -783,7 +813,6 @@ export default function MedicineDirectoryList({
                     )}
                   </div>
 
-                  {/* Bottom Section: Price + Availability Contact */}
                   <div className="mt-3 space-y-2.5 border-t border-slate-100 pt-2.5">
                     {disclosurePolicy.showPtr ? (
                       <div className="grid grid-cols-3 gap-1.5 rounded-lg border border-blue-100 bg-blue-50/50 p-2 text-center">
@@ -833,7 +862,6 @@ export default function MedicineDirectoryList({
                       </div>
                     )}
 
-                    {/* Contact Store for Availability */}
                     <div className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-2">
                       <span className="truncate text-[11px] font-medium text-slate-600">
                         {stockInfo.isInStock
@@ -868,6 +896,41 @@ export default function MedicineDirectoryList({
               );
             })}
           </div>
+
+          {/* Task 5.9: Server-Side Pagination Controls */}
+          {totalPages > 1 && (
+            <nav
+              aria-label="Medicine directory pagination"
+              className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4"
+            >
+              <button
+                type="button"
+                onClick={() => handlePageChange(currentPage - 1)}
+                disabled={currentPage <= 1 || isPending}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <ChevronLeft className="h-4 w-4" />
+                <span>{t.medicinesDirectory.paginationPrev}</span>
+              </button>
+
+              <p className="text-xs font-medium text-slate-600">
+                {t.medicinesDirectory.paginationPage}{" "}
+                <span className="font-bold text-slate-900">{currentPage}</span>{" "}
+                {t.medicinesDirectory.ofTotal}{" "}
+                <span className="font-bold text-slate-900">{totalPages}</span>
+              </p>
+
+              <button
+                type="button"
+                onClick={() => handlePageChange(currentPage + 1)}
+                disabled={currentPage >= totalPages || isPending}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <span>{t.medicinesDirectory.paginationNext}</span>
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </nav>
+          )}
         </div>
       )}
     </section>

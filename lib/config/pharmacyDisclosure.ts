@@ -78,3 +78,37 @@ export function isStockOutdated(
   const thresholdMs = thresholdDays * 24 * 60 * 60 * 1000;
   return Date.now() - parsed.getTime() > thresholdMs;
 }
+
+export interface PlatformBrandingConfig {
+  enabled: boolean;
+  companyName: string;
+  companyUrl: string | null;
+}
+
+/**
+ * Configurable footer platform branding ("Powered by [Company Name]").
+ * Can be controlled globally via .env.local or overridden per store
+ * according to the client agreement.
+ */
+export function getPlatformBrandingConfig(
+  storeOverride?: boolean | null
+): PlatformBrandingConfig {
+  const envEnabled =
+    process.env.NEXT_PUBLIC_SHOW_PLATFORM_BRANDING?.toLowerCase() !== "false";
+
+  const enabled =
+    typeof storeOverride === "boolean" ? storeOverride : envEnabled;
+
+  const companyName =
+    process.env.NEXT_PUBLIC_PLATFORM_BRANDING_NAME?.trim() ||
+    "Your Company Name";
+
+  const companyUrl =
+    process.env.NEXT_PUBLIC_PLATFORM_BRANDING_URL?.trim() || null;
+
+  return {
+    enabled,
+    companyName,
+    companyUrl,
+  };
+}

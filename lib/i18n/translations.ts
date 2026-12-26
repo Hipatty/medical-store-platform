@@ -109,13 +109,18 @@ export const translations = {
       filterOtherDosage: "Other",
       showingMatches: "Showing",
       ofTotal: "of",
-      noSearchResults: "No medicines matched your search or selected filters.",
+      paginationPrev: "Previous",
+      paginationNext: "Next",
+      paginationPage: "Page",
+      paginationLoading: "Updating list...",
+      noSearchResults:
+        "No matching medicine found. Please contact the store for availability.",
       checkAvailabilityPrompt: "Check availability with store:",
       askRestockPrompt: "Ask store about restock:",
       callToCheck: "Call Store",
       whatsappToCheck: "WhatsApp",
       contactForUnlisted:
-        "Need a medicine not listed here? Contact store directly:",
+        "Call or message the pharmacy directly with your medicine name:",
       genericSalt: "Generic / Salt",
       manufacturer: "Manufacturer",
       strength: "Strength",
@@ -149,6 +154,53 @@ export const translations = {
       googleMapsSubtext:
         "View exact pharmacy location and route on Google Maps",
       openInGoogleMaps: "Open in Google Maps",
+    },
+    footer: {
+      contactAndTimings: "Contact & Timings",
+      phoneLabel: "Phone",
+      whatsappLabel: "WhatsApp",
+      timingsLabel: "Store Timings",
+      timingsFallback: "Contact store for opening hours",
+      emergencyLabel: "Emergency Contact",
+      drugLicenceHeading: "Drug Licence Details",
+      noLicenceListed: "Drug licence details not published yet.",
+      disclaimerTitle: "Website Disclaimer",
+      disclaimerText:
+        "This website is solely for public disclosure and medicine stock information. Medicines are not sold online through this website. Please contact the store directly to confirm medicine availability and price.",
+      medicalDisclaimerTitle: "Medical Disclaimer",
+      medicalDisclaimerText:
+        "This website does not provide medical diagnosis, prescriptions, or treatment advice. Always consult a qualified registered medical practitioner before taking any medicine.",
+      privacyPolicyLink: "Privacy Policy",
+      websiteLastUpdated: "Website Last Updated",
+      notRecorded: "Not recorded yet",
+      allRightsReserved: "All rights reserved.",
+      poweredBy: "Powered by",
+    },
+    privacyPolicy: {
+      backToStore: "Back to Store",
+      badge: "Privacy & Data Policy",
+      heading: "Privacy Policy",
+      subheading:
+        "How visitor information, pharmacy disclosures, and data requests are handled.",
+      dataCollectionTitle: "1. User Data Collection Information",
+      dataCollectionBody:
+        "This public pharmacy website does not require visitor registration, login, or online ordering. We do not collect personal health records, prescriptions, or payment details through this website. Only basic technical logs (such as standard server requests) may be processed to keep the website secure and functional.",
+      contactUsageTitle: "2. Contact Information Usage",
+      contactUsageBody:
+        "When you choose to contact the pharmacy via phone call or WhatsApp, your phone number and inquiry details are used solely to respond to your medicine availability, price, or store timing questions. Your contact details are never sold or shared for third-party marketing.",
+      pharmacistConsentTitle:
+        "3. Pharmacist Photo & Details Publication Consent",
+      pharmacistConsentBody:
+        "Registered pharmacist details—including name, registration number, pharmacy council, and photograph—are published strictly for statutory public disclosure and verification purposes with the pharmacist's knowledge and consent. Unauthorized copying or misuse of these details is prohibited.",
+      cookiesTitle: "4. Cookies & Local Preferences",
+      cookiesBody:
+        "This website uses minimal essential browser storage/cookies only to remember your interface preferences (such as English or Hindi language selection) and to support secure admin sessions where applicable. No third-party advertising or cross-site tracking cookies are used.",
+      dataDeletionTitle: "5. Data Correction & Deletion Contact",
+      dataDeletionBody:
+        "If you are a visitor, pharmacist, or associated individual and wish to request correction or deletion of any personal information or published photograph, please contact the store directly using the details below:",
+      phoneLabel: "Phone",
+      whatsappLabel: "WhatsApp",
+      addressLabel: "Store Address",
     },
   },
   hi: {
@@ -256,12 +308,18 @@ export const translations = {
       filterOtherDosage: "अन्य",
       showingMatches: "परिणाम:",
       ofTotal: "कुल",
-      noSearchResults: "आपकी खोज या फ़िल्टर से मेल खाती कोई दवा नहीं मिली।",
+      paginationPrev: "पिछला",
+      paginationNext: "अगला",
+      paginationPage: "पेज",
+      paginationLoading: "सूची अपडेट हो रही है...",
+      noSearchResults:
+        "कोई मेल खाती दवा नहीं मिली। कृपया उपलब्धता के लिए स्टोर से संपर्क करें।",
       checkAvailabilityPrompt: "उपलब्धता की पुष्टि करें:",
       askRestockPrompt: "दोबारा स्टॉक के लिए पूछें:",
       callToCheck: "कॉल करें",
       whatsappToCheck: "व्हाट्सएप",
-      contactForUnlisted: "कोई अन्य दवा चाहिए? सीधे स्टोर से संपर्क करें:",
+      contactForUnlisted:
+        "अपनी दवा का नाम बताकर सीधे स्टोर पर कॉल या मैसेज करें:",
       genericSalt: "जेनेरिक / सॉल्ट",
       manufacturer: "निर्माता कंपनी",
       strength: "स्ट्रेंथ",
@@ -293,6 +351,53 @@ export const translations = {
       googleMapsLocation: "गूगल मैप्स लोकेशन",
       googleMapsSubtext: "गूगल मैप्स पर मेडिकल स्टोर की सटीक लोकेशन देखें",
       openInGoogleMaps: "गूगल मैप्स में खोलें",
+    },
+    footer: {
+      contactAndTimings: "संपर्क और समय",
+      phoneLabel: "फ़ोन",
+      whatsappLabel: "व्हाट्सएप",
+      timingsLabel: "स्टोर का समय",
+      timingsFallback: "खुलने के समय के लिए स्टोर पर संपर्क करें",
+      emergencyLabel: "आपातकालीन संपर्क",
+      drugLicenceHeading: "ड्रग लाइसेंस विवरण",
+      noLicenceListed: "ड्रग लाइसेंस विवरण अभी प्रकाशित नहीं है।",
+      disclaimerTitle: "वेबसाइट अस्वीकरण (Website Disclaimer)",
+      disclaimerText:
+        "यह वेबसाइट केवल सार्वजनिक जानकारी (public disclosure) और दवा स्टॉक की सूचना के लिए है। इसके ज़रिये ऑनलाइन दवाओं की बिक्री नहीं की जाती। दवा की उपलब्धता और कीमत की पुष्टि के लिए स्टोर से संपर्क करें।",
+      medicalDisclaimerTitle: "चिकित्सा अस्वीकरण (Medical Disclaimer)",
+      medicalDisclaimerText:
+        "यह वेबसाइट किसी भी प्रकार का मेडिकल डायग्नोसिस, प्रिस्क्रिप्शन या इलाज (treatment advice) प्रदान नहीं करती है। कोई भी दवा लेने से पहले योग्य एवं पंजीकृत डॉक्टर से परामर्श अवश्य लें।",
+      privacyPolicyLink: "गोपनीयता नीति (Privacy Policy)",
+      websiteLastUpdated: "वेबसाइट अंतिम अपडेट",
+      notRecorded: "अभी दर्ज नहीं",
+      allRightsReserved: "सर्वाधिकार सुरक्षित।",
+      poweredBy: "संचालित:",
+    },
+    privacyPolicy: {
+      backToStore: "स्टोर पर वापस जाएं",
+      badge: "गोपनीयता एवं डेटा नीति",
+      heading: "गोपनीयता नीति (Privacy Policy)",
+      subheading:
+        "विज़िटर की जानकारी, फार्मेसी विवरण और डेटा अनुरोधों के उपयोग की जानकारी।",
+      dataCollectionTitle: "1. यूज़र डेटा संग्रहण की जानकारी",
+      dataCollectionBody:
+        "यह सार्वजनिक फार्मेसी वेबसाइट किसी भी विज़िटर से रजिस्ट्रेशन, लॉगिन या ऑनलाइन ऑर्डर की मांग नहीं करती। इस वेबसाइट के माध्यम से कोई व्यक्तिगत स्वास्थ्य रिकॉर्ड, प्रिस्क्रिप्शन या भुगतान जानकारी एकत्र नहीं की जाती। वेबसाइट को सुरक्षित व सुचारू रखने के लिए केवल सामान्य तकनीकी लॉग प्रोसेस हो सकते हैं।",
+      contactUsageTitle: "2. संपर्क जानकारी का उपयोग",
+      contactUsageBody:
+        "जब आप फ़ोन कॉल या व्हाट्सएप के माध्यम से फार्मेसी से संपर्क करते हैं, तो आपका नंबर और पूछताछ केवल दवा की उपलब्धता, मूल्य या स्टोर के समय की जानकारी देने के लिए उपयोग किया जाता है। आपकी संपर्क जानकारी किसी थर्ड-पार्टी मार्केटिंग के लिए साझा या बेची नहीं जाती।",
+      pharmacistConsentTitle:
+        "3. फार्मासिस्ट फोटो एवं विवरण प्रकाशन की सहमति",
+      pharmacistConsentBody:
+        "पंजीकृत फार्मासिस्ट का विवरण—जिसमें नाम, पंजीकरण संख्या, फार्मेसी काउंसिल और फोटो शामिल है—केवल वैधानिक सार्वजनिक जानकारी (statutory public disclosure) और सत्यापन के लिए फार्मासिस्ट की जानकारी एवं सहमति से प्रकाशित किया जाता है। इसका अनधिकृत उपयोग वर्जित है।",
+      cookiesTitle: "4. कुकीज़ (Cookies) एवं लोकल प्राथमिकताएं",
+      cookiesBody:
+        "यह वेबसाइट केवल आपकी भाषा प्राथमिकता (अंग्रेज़ी या हिंदी) याद रखने और सुरक्षित एडमिन सेशन के लिए आवश्यक न्यूनतम ब्राउज़र स्टोरेज/कुकीज़ का उपयोग करती है। किसी भी थर्ड-पार्टी विज्ञापन या ट्रैकिंग कुकी का उपयोग नहीं किया जाता।",
+      dataDeletionTitle: "5. डेटा सुधार एवं हटाने (Deletion) के लिए संपर्क",
+      dataDeletionBody:
+        "यदि आप कोई विज़िटर, फार्मासिस्ट या संबंधित व्यक्ति हैं और किसी भी व्यक्तिगत जानकारी या प्रकाशित फोटो में सुधार या उसे हटाने का अनुरोध करना चाहते हैं, तो कृपया नीचे दिए गए विवरण पर सीधे स्टोर से संपर्क करें:",
+      phoneLabel: "फ़ोन",
+      whatsappLabel: "व्हाट्सएप",
+      addressLabel: "स्टोर का पता",
     },
   },
 } as const;
