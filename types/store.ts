@@ -51,6 +51,7 @@ export interface StoreLicence {
   issue_date: string | null;
   validity_details: string | null;
   retention_details: string | null;
+  is_verified?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -62,7 +63,9 @@ export interface Pharmacist {
   registration_number: string;
   council_name: string;
   photo_url: string | null;
+  photo_consent?: boolean;
   is_active: boolean;
+  is_verified?: boolean;
   created_at: string;
   updated_at: string;
 }

@@ -5,10 +5,29 @@ import { getStoreBySlug } from "@/lib/supabase/storeQueries";
 import LoadingIndicator from "@/components/ui/LoadingIndicator";
 import StoreCategoryBadge from "@/components/store/StoreCategoryBadge";
 import StoreQuickActions from "@/components/store/StoreQuickActions";
+import InspectorSummaryCard from "@/components/store/InspectorSummaryCard";
+import DrugLicenceSection from "@/components/store/DrugLicenceSection";
+import RegisteredPharmacistSection from "@/components/store/RegisteredPharmacistSection";
 import StoreContactSection from "@/components/store/StoreContactSection";
 
 interface StoreHomePageProps {
   params: Promise<{ slug: string }>;
+}
+
+function formatStoreTimings(
+  openingTime: string | null,
+  closingTime: string | null
+): string | null {
+  if (openingTime && closingTime) {
+    return `${openingTime} - ${closingTime}`;
+  }
+  if (openingTime) {
+    return `Opens at ${openingTime}`;
+  }
+  if (closingTime) {
+    return `Closes at ${closingTime}`;
+  }
+  return null;
 }
 
 async function StoreHomeContent({
@@ -24,6 +43,10 @@ async function StoreHomeContent({
   }
 
   const fullAddress = `${store.address}, ${store.city}, ${store.district}, ${store.state} - ${store.pincode}`;
+  const storeTimings = formatStoreTimings(
+    store.opening_time,
+    store.closing_time
+  );
 
   return (
     <div className="space-y-6">
@@ -52,7 +75,7 @@ async function StoreHomeContent({
         </div>
 
         {/* Task 3.6: Quick Action Buttons */}
-        <div className="mt-5 border-t border-slate-100 pt-5">
+        <div className="mt-5 border-t border-slate-100 pt-5 print:hidden">
           <StoreQuickActions
             storeName={store.store_name}
             phone={store.phone}
@@ -62,6 +85,23 @@ async function StoreHomeContent({
           />
         </div>
       </section>
+
+      {/* Task 4.5: Inspector-Friendly Open Regulatory Overview (Zero Hidden Tabs) */}
+      <InspectorSummaryCard
+        storeName={store.store_name}
+        licensedAddress={fullAddress}
+        licences={store.store_licences}
+        pharmacists={store.pharmacists}
+      />
+
+      {/* Task 4.1 & 4.3: Drug Licence Information Cards */}
+      <DrugLicenceSection
+        licences={store.store_licences}
+        licensedAddress={fullAddress}
+      />
+
+      {/* Task 4.2, 4.3 & 4.4: Registered Pharmacist Cards */}
+      <RegisteredPharmacistSection pharmacists={store.pharmacists} />
 
       {/* Task 3.5: Store Contact, Timings & Location Section */}
       <StoreContactSection
@@ -73,7 +113,7 @@ async function StoreHomeContent({
         pincode={store.pincode}
         phone={store.phone}
         whatsapp={store.whatsapp}
-        timings={store.timings}
+        timings={storeTimings}
         googleMapsUrl={store.google_maps_url}
       />
     </div>

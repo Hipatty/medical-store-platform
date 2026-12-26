@@ -22,6 +22,48 @@ export const translations = {
       whatsapp: "WhatsApp",
       getDirections: "Get Directions",
     },
+    inspectorSummary: {
+      badge: "Public Regulatory Disclosure",
+      heading: "Compliance & Inspection Overview",
+      subheading:
+        "All statutory pharmacy details displayed openly for public & Drug Inspector review",
+      printButton: "Print Details",
+      licensedPremises: "Licensed Premises",
+      drugLicences: "Drug Licence Number(s)",
+      registeredPharmacists: "Registered Pharmacist(s)",
+      notListed: "Not listed yet",
+    },
+    licencesSection: {
+      heading: "Drug Licence Details",
+      subheading:
+        "Official pharmacy drug licences and regulatory compliance details",
+      licenceCountSingle: "1 Licence Listed",
+      licenceCountMultiple: "Licences Listed",
+      licenceNumber: "Drug Licence Number",
+      licenceType: "Licence Form / Type",
+      licenceHolder: "Licence Holder Name",
+      licensedAddress: "Licensed Store Address",
+      issueDate: "Issue Date",
+      validityDetails: "Validity Details",
+      retentionDetails: "Retention Details",
+      verifiedBadge: "Verified",
+      unverifiedLabel: "Drug Licence Details",
+      emptyState:
+        "Drug licence details have not been published by this store yet.",
+    },
+    pharmacistsSection: {
+      heading: "Registered Pharmacist Details",
+      subheading:
+        "Qualified and registered pharmacist supervising medicine dispensing",
+      countSingle: "1 Registered Pharmacist",
+      countMultiple: "Registered Pharmacists",
+      verifiedBadge: "Verified",
+      unverifiedLabel: "Registered Pharmacist Details",
+      registrationNumber: "Registration Number",
+      councilName: "Pharmacy Council",
+      emptyState:
+        "Registered pharmacist details have not been published by this store yet.",
+    },
     contactSection: {
       heading: "Contact, Timings & Location",
       subheading:
@@ -61,6 +103,46 @@ export const translations = {
       callNow: "कॉल करें",
       whatsapp: "व्हाट्सएप",
       getDirections: "रास्ता देखें",
+    },
+    inspectorSummary: {
+      badge: "सार्वजनिक नियामक जानकारी",
+      heading: "लाइसेंस एवं निरीक्षण सारांश",
+      subheading:
+        "ग्राहकों और ड्रग इंस्पेक्टर के लिए सभी आवश्यक विवरण सीधे एक स्थान पर",
+      printButton: "प्रिंट करें",
+      licensedPremises: "लाइसेंस प्राप्त परिसर",
+      drugLicences: "ड्रग लाइसेंस नंबर",
+      registeredPharmacists: "पंजीकृत फार्मासिस्ट",
+      notListed: "अभी दर्ज नहीं",
+    },
+    licencesSection: {
+      heading: "ड्रग लाइसेंस विवरण",
+      subheading: "आधिकारिक मेडिकल स्टोर ड्रग लाइसेंस और पंजीकरण विवरण",
+      licenceCountSingle: "1 लाइसेंस दर्ज",
+      licenceCountMultiple: "लाइसेंस दर्ज",
+      licenceNumber: "ड्रग लाइसेंस नंबर",
+      licenceType: "लाइसेंस फॉर्म / प्रकार",
+      licenceHolder: "लाइसेंस धारक का नाम",
+      licensedAddress: "लाइसेंस प्राप्त स्टोर का पता",
+      issueDate: "जारी करने की तिथि",
+      validityDetails: "वैधता विवरण",
+      retentionDetails: "रिटेंशन विवरण",
+      verifiedBadge: "सत्यापित (Verified)",
+      unverifiedLabel: "ड्रग लाइसेंस विवरण",
+      emptyState:
+        "इस स्टोर द्वारा अभी ड्रग लाइसेंस विवरण प्रकाशित नहीं किया गया है।",
+    },
+    pharmacistsSection: {
+      heading: "पंजीकृत फार्मासिस्ट विवरण",
+      subheading: "दवा वितरण की देखरेख करने वाले योग्य एवं पंजीकृत फार्मासिस्ट",
+      countSingle: "1 पंजीकृत फार्मासिस्ट",
+      countMultiple: "पंजीकृत फार्मासिस्ट",
+      verifiedBadge: "सत्यापित (Verified)",
+      unverifiedLabel: "पंजीकृत फार्मासिस्ट विवरण",
+      registrationNumber: "पंजीकरण संख्या",
+      councilName: "फार्मेसी काउंसिल",
+      emptyState:
+        "इस स्टोर द्वारा अभी पंजीकृत फार्मासिस्ट का विवरण प्रकाशित नहीं किया गया है।",
     },
     contactSection: {
       heading: "संपर्क, समय और लोकेशन",
